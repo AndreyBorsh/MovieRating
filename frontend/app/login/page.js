@@ -6,9 +6,9 @@ import Link from "next/link";
 import { useAuth } from "@/lib/auth";
 import { login, requestPasswordReset, confirmPasswordReset } from "@/lib/api";
 
-const CARD = { background: "rgba(22,28,52,0.72)", borderColor: "rgba(255,255,255,0.10)" };
-const FIELD = { background: "#141b31", border: "1px solid rgba(255,255,255,0.10)" };
-const INPUT_CLS = "w-full rounded-lg px-3 py-2.5 text-sm text-stone-50 outline-none focus:ring-1 focus:ring-red-500/50 transition";
+const CARD = { background: "rgba(255,255,255,0.72)", borderColor: "rgba(0,0,0,0.08)" };
+const FIELD = { background: "#fbf9f4", border: "1px solid rgba(0,0,0,0.08)" };
+const INPUT_CLS = "w-full rounded-lg px-3 py-2.5 text-sm text-stone-900 outline-none focus:ring-1 focus:ring-amber-400/50 transition";
 
 function LoginForm() {
   const [email, setEmail] = useState("");
@@ -51,21 +51,21 @@ function LoginForm() {
     <div className="min-h-[70vh] flex items-center justify-center">
       <div className="w-full max-w-sm rounded-xl p-8 border" style={CARD}>
         {justRegistered && (
-          <div className="text-sm text-emerald-400 bg-emerald-400/10 rounded-lg px-3 py-2 mb-5">
+          <div className="text-sm text-emerald-600 bg-emerald-400/10 rounded-lg px-3 py-2 mb-5">
             Аккаунт создан! Теперь войдите.
           </div>
         )}
-        <h1 className="text-3xl font-extrabold tracking-tight text-stone-50 mb-1">Вход</h1>
-        <p className="text-sm text-stone-400 mb-6">
+        <h1 className="text-3xl font-extrabold tracking-tight text-stone-900 mb-1">Вход</h1>
+        <p className="text-sm text-stone-500 mb-6">
           Нет аккаунта?{" "}
-          <Link href="/register" className="text-red-400 hover:underline">
+          <Link href="/register" className="text-amber-600 hover:underline">
             Зарегистрируйтесь
           </Link>
         </p>
 
         <form onSubmit={submit} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-stone-300 mb-1.5">Email</label>
+            <label className="block text-xs font-medium text-stone-600 mb-1.5">Email</label>
             <input
               type="email"
               required
@@ -79,11 +79,11 @@ function LoginForm() {
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="block text-xs font-medium text-stone-300">Пароль</label>
+              <label className="block text-xs font-medium text-stone-600">Пароль</label>
               <button
                 type="button"
                 onClick={() => { setError(""); setForgot(true); }}
-                className="text-xs text-red-400 hover:underline"
+                className="text-xs text-amber-600 hover:underline"
               >
                 Забыли пароль?
               </button>
@@ -108,7 +108,7 @@ function LoginForm() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 rounded-lg text-sm font-semibold text-stone-50 bg-red-500 hover:bg-red-400 disabled:opacity-50 transition"
+            className="w-full py-2.5 rounded-lg text-sm font-semibold text-stone-900 bg-amber-400 hover:bg-amber-300 disabled:opacity-50 transition"
           >
             {loading ? "Входим..." : "Войти"}
           </button>
@@ -159,11 +159,11 @@ function ForgotPassword({ initialEmail, onBack }) {
   if (done) {
     return (
       <div className="space-y-4">
-        <h1 className="text-2xl font-extrabold tracking-tight text-stone-50">Пароль изменён ✅</h1>
-        <p className="text-sm text-stone-400">Теперь войдите с новым паролем.</p>
+        <h1 className="text-2xl font-extrabold tracking-tight text-stone-900">Пароль изменён ✅</h1>
+        <p className="text-sm text-stone-500">Теперь войдите с новым паролем.</p>
         <button
           onClick={onBack}
-          className="w-full py-2.5 rounded-lg text-sm font-semibold text-stone-50 bg-red-500 hover:bg-red-400 transition"
+          className="w-full py-2.5 rounded-lg text-sm font-semibold text-stone-900 bg-amber-400 hover:bg-amber-300 transition"
         >
           Ко входу
         </button>
@@ -173,21 +173,21 @@ function ForgotPassword({ initialEmail, onBack }) {
 
   return (
     <div>
-      <h1 className="text-2xl font-extrabold tracking-tight text-stone-50 mb-1">Сброс пароля</h1>
-      <p className="text-sm text-stone-400 mb-6">
+      <h1 className="text-2xl font-extrabold tracking-tight text-stone-900 mb-1">Сброс пароля</h1>
+      <p className="text-sm text-stone-500 mb-6">
         {step === 1
           ? "Введите почту от аккаунта — пришлём код для сброса."
           : "Введите код из письма и новый пароль."}
       </p>
 
       {info && (
-        <div className="text-sm text-emerald-400 bg-emerald-400/10 rounded-lg px-3 py-2 mb-4">{info}</div>
+        <div className="text-sm text-emerald-600 bg-emerald-400/10 rounded-lg px-3 py-2 mb-4">{info}</div>
       )}
 
       {step === 1 ? (
         <form onSubmit={sendCode} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-stone-300 mb-1.5">Email</label>
+            <label className="block text-xs font-medium text-stone-600 mb-1.5">Email</label>
             <input
               type="email" required value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -196,14 +196,14 @@ function ForgotPassword({ initialEmail, onBack }) {
           </div>
           {error && <div className="text-sm text-rose-500 bg-red-400/10 rounded-lg px-3 py-2">{error}</div>}
           <button type="submit" disabled={busy}
-            className="w-full py-2.5 rounded-lg text-sm font-semibold text-stone-50 bg-red-500 hover:bg-red-400 disabled:opacity-50 transition">
+            className="w-full py-2.5 rounded-lg text-sm font-semibold text-stone-900 bg-amber-400 hover:bg-amber-300 disabled:opacity-50 transition">
             {busy ? "Отправляем..." : "Отправить код"}
           </button>
         </form>
       ) : (
         <form onSubmit={confirm} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-stone-300 mb-1.5">Код из письма</label>
+            <label className="block text-xs font-medium text-stone-600 mb-1.5">Код из письма</label>
             <input
               inputMode="numeric" required value={code}
               onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
@@ -212,7 +212,7 @@ function ForgotPassword({ initialEmail, onBack }) {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-stone-300 mb-1.5">Новый пароль</label>
+            <label className="block text-xs font-medium text-stone-600 mb-1.5">Новый пароль</label>
             <input
               type="password" required value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -221,17 +221,17 @@ function ForgotPassword({ initialEmail, onBack }) {
           </div>
           {error && <div className="text-sm text-rose-500 bg-red-400/10 rounded-lg px-3 py-2">{error}</div>}
           <button type="submit" disabled={busy}
-            className="w-full py-2.5 rounded-lg text-sm font-semibold text-stone-50 bg-red-500 hover:bg-red-400 disabled:opacity-50 transition">
+            className="w-full py-2.5 rounded-lg text-sm font-semibold text-stone-900 bg-amber-400 hover:bg-amber-300 disabled:opacity-50 transition">
             {busy ? "Сохраняем..." : "Сменить пароль"}
           </button>
           <button type="button" onClick={() => { setError(""); setInfo(""); setStep(1); }}
-            className="w-full text-xs text-stone-400 hover:text-stone-200 transition">
+            className="w-full text-xs text-stone-500 hover:text-stone-700 transition">
             Отправить код заново
           </button>
         </form>
       )}
 
-      <button onClick={onBack} className="mt-5 w-full text-sm text-stone-400 hover:text-stone-200 transition">
+      <button onClick={onBack} className="mt-5 w-full text-sm text-stone-500 hover:text-stone-700 transition">
         ← Назад ко входу
       </button>
     </div>

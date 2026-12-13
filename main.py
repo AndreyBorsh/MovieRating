@@ -23,6 +23,25 @@ TMDB_API_KEY = "83d9d6d30f6249cd32695476886cf858"
 # Override with TMDB_BASE=https://api.themoviedb.org/3 to hit TMDB directly.
 TMDB_BASE = os.environ.get("TMDB_BASE", "https://tmdb.andreykuzn19.workers.dev/3")
 
+
+def tmdb_get(path, params=None, timeout=12, retries=2):
+    """GET from TMDB through the Cloudflare Worker proxy. The free worker is
+    sometimes slow/cold and a single request times out, so retry on timeout /
+    connection error / 5xx — a retry is almost always fast. Returns the Response
+    (200 or 4xx), or None if every attempt failed."""
+    import time as _t
+    for attempt in range(retries + 1):
+        try:
+            r = requests.get(f"{TMDB_BASE}{path}", params=params, timeout=timeout)
+            if r.status_code == 200 or r.status_code < 500:
+                return r
+        except requests.RequestException:
+            pass
+        if attempt < retries:
+            _t.sleep(0.6)
+    return None
+
+
 DATABASE_URL = os.environ.get(
     "DATABASE_URL",
     "postgresql://admin:admin123@localhost:5432/movies_db",
@@ -883,12 +902,8 @@ def calculate_score_tv(overall, story, characters, acting, visuals, pacing) -> f
 # =========================
 
 def fetch_tmdb_movie(tmdb_id: int) -> dict | None:
-    res = requests.get(
-        f"{TMDB_BASE}/movie/{tmdb_id}",
-        params={"api_key": TMDB_API_KEY, "language": "ru-RU"},
-        timeout=5,
-    )
-    if res.status_code != 200:
+    res = tmdb_get(f"/movie/{tmdb_id}", {"api_key": TMDB_API_KEY, "language": "ru-RU"})
+    if res is None or res.status_code != 200:
         return None
     d = res.json()
     year = None
@@ -931,12 +946,8 @@ def cache_movie(conn, tmdb_id: int):
 # =========================
 
 def fetch_tmdb_tv(tmdb_id: int) -> dict | None:
-    res = requests.get(
-        f"{TMDB_BASE}/tv/{tmdb_id}",
-        params={"api_key": TMDB_API_KEY, "language": "ru-RU"},
-        timeout=5,
-    )
-    if res.status_code != 200:
+    res = tmdb_get(f"/tv/{tmdb_id}", {"api_key": TMDB_API_KEY, "language": "ru-RU"})
+    if res is None or res.status_code != 200:
         return None
     d = res.json()
     year = None
@@ -3219,15 +3230,8 @@ def _attach_site_scores(items):
 def trending():
     """Popular movies + TV this week (most popular first) — the default search
     view shown before the user types anything."""
-    try:
-        res = requests.get(
-            f"{TMDB_BASE}/trending/all/week",
-            params={"api_key": TMDB_API_KEY, "language": "ru-RU"},
-            timeout=8,
-        )
-    except requests.RequestException:
-        return []
-    if res.status_code != 200:
+    res = tmdb_get("/trending/all/week", {"api_key": TMDB_API_KEY, "language": "ru-RU"})
+    if res is None or res.status_code != 200:
         return []
     out = []
     for m in res.json().get("results", []):
@@ -3244,16 +3248,8 @@ def search_multi(query: str):
     q = (query or "").strip()
     if not q:
         return []
-    try:
-        res = requests.get(
-            f"{TMDB_BASE}/search/multi",
-            params={"api_key": TMDB_API_KEY, "query": q, "language": "ru-RU"},
-            timeout=8,
-        )
-    except requests.RequestException:
-        # TMDB unreachable (e.g. blocked network) — degrade to empty instead of 500.
-        return []
-    if res.status_code != 200:
+    res = tmdb_get("/search/multi", {"api_key": TMDB_API_KEY, "query": q, "language": "ru-RU"})
+    if res is None or res.status_code != 200:
         return []
     out = [it for it in (_tmdb_media_item(m) for m in res.json().get("results", [])) if it]
     # most popular first (TMDB relevance often buries the obvious hits)
@@ -3264,13 +3260,9 @@ def search_multi(query: str):
 @app.get("/search")
 def search(query: str, media_type: str = "movie"):
     if media_type == "tv":
-        res = requests.get(
-            f"{TMDB_BASE}/search/tv",
-            params={"api_key": TMDB_API_KEY, "query": query, "language": "ru-RU"},
-            timeout=5,
-        )
-        if res.status_code != 200:
-            raise HTTPException(status_code=500, detail="Ошибка TMDB")
+        res = tmdb_get("/search/tv", {"api_key": TMDB_API_KEY, "query": query, "language": "ru-RU"})
+        if res is None or res.status_code != 200:
+            return []
         data = res.json()
         return [
             {
@@ -3284,13 +3276,9 @@ def search(query: str, media_type: str = "movie"):
             for m in data.get("results", [])
         ]
     else:
-        res = requests.get(
-            f"{TMDB_BASE}/search/movie",
-            params={"api_key": TMDB_API_KEY, "query": query, "language": "ru-RU"},
-            timeout=5,
-        )
-        if res.status_code != 200:
-            raise HTTPException(status_code=500, detail="Ошибка TMDB")
+        res = tmdb_get("/search/movie", {"api_key": TMDB_API_KEY, "query": query, "language": "ru-RU"})
+        if res is None or res.status_code != 200:
+            return []
         data = res.json()
         return [
             {
